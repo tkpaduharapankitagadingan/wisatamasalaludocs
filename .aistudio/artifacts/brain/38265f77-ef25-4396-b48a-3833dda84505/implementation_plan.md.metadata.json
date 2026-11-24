@@ -1,0 +1,6 @@
+{
+  "summary":  "Rencana implementasi menyeluruh untuk menghilangkan galat RSC payload secara permanen melalui navigasi klien instan berbasis History API yang tetap kompatibel dengan rute multi-halaman, menambahkan auto-konfigurasi deployment multi-platform (GitHub Pages, Netlify, Vercel, Cloudflare Pages, AI Studio), menghadirkan generator unduh paket MDX Mintlify siap pakai (arsip ZIP + pratinjau langsung), serta melengkapi dokumentasi 5 proyek contoh game TUI & GUI UNUL dari repositori wisatamasalalu/unul.",
+  "updatedAt":  "2026-11-24T03:21:03.944235850Z",
+  "requestFeedback":  true,
+  "userFacing":  true
+}
