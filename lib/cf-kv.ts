@@ -59,7 +59,7 @@ const OPENNEXT_CLOUDFLARE_MODULE = '@opennextjs/cloudflare';
  */
 export async function getUnulKvStore(): Promise<KvRetrievalResult> {
   try {
-    const g = globalThis as Record<string, unknown>;
+    const g = globalThis as Record<PropertyKey, unknown>;
     const sym = Symbol.for('__cloudflare-context__');
     const directCtx = g[sym] as { env?: Record<string, unknown> } | undefined;
     const directKv = directCtx?.env?.UNUL_KV as KvNamespaceLike | undefined;
@@ -201,9 +201,7 @@ export async function setCachedChatResponse(
   payload: Omit<CachedChatPayload, 'cachedAt'>,
   customStore?: KvNamespaceLike
 ): Promise<void> {
-  const { store } = customStore
-    ? { store: customStore, backend: 'custom' }
-    : await getUnulKvStore();
+  const store = customStore ?? (await getUnulKvStore()).store;
   const key = buildChatCacheKey(input);
   const entry: CachedChatPayload = {
     ...payload,
@@ -244,9 +242,7 @@ export async function setCachedImageResponse(
   payload: Omit<CachedImagePayload, 'cachedAt'>,
   customStore?: KvNamespaceLike
 ): Promise<void> {
-  const { store } = customStore
-    ? { store: customStore, backend: 'custom' }
-    : await getUnulKvStore();
+  const store = customStore ?? (await getUnulKvStore()).store;
   const key = buildImageCacheKey(input);
   const entry: CachedImagePayload = {
     ...payload,
