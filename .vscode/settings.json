@@ -1,3 +1,6 @@
 {
-  "workbench.startupEditor": "readme"
+  "workbench.startupEditor": "readme",
+  "files.saveConflictResolution": "overwriteFileOnDisk",
+  "files.autoSave": "afterDelay",
+  "files.autoSaveDelay": 1000
 }
