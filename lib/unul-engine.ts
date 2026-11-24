@@ -846,6 +846,10 @@ export function runUnulSnippet(source: string, fileName = 'main.unul'): UnulRunR
       mode = mode === 'coba_skip' ? 'tabu_active' : 'tabu_skip';
       continue;
     }
+    if (line === 'tebus' || line === 'tebus maka') {
+      mode = 'normal';
+      continue;
+    }
     if (line === 'pasrah') {
       mode = 'normal';
       continue;
@@ -969,7 +973,7 @@ export function runUnulSnippet(source: string, fileName = 'main.unul'): UnulRunR
           piped = { val: piped.val.toLowerCase(), type: 'ENKI_TEKS' };
         } else if (stage === 'udang()') {
           piped = { val: piped.val.split('').reverse().join(''), type: 'ENKI_TEKS' };
-        } else if (stage === 'ketik()') {
+        } else if (stage === 'ketik()' || stage === 'sabda()') {
           output.push(piped.val);
         } else {
           pushError(
@@ -1029,7 +1033,7 @@ export function runUnulSnippet(source: string, fileName = 'main.unul'): UnulRunR
 
     // Variable mutation check (takdir.hard enforcement + history push for balikan)
     const assignMatch = line.match(/^([a-zA-Z_][a-zA-Z0-9_]*)\s*=\s*([\s\S]+)$/);
-    if (assignMatch && !line.startsWith('ketik(')) {
+    if (assignMatch && !line.startsWith('ketik(') && !line.startsWith('sabda(')) {
       const name = assignMatch[1];
       const existing = variables[name];
       if (existing && existing.immutable) {
@@ -1066,8 +1070,8 @@ export function runUnulSnippet(source: string, fileName = 'main.unul'): UnulRunR
       continue;
     }
 
-    // ketik(...) statement
-    const ketikMatch = line.match(/^ketik\(([\s\S]*)\)$/);
+    // ketik(...) or sabda(...) statement
+    const ketikMatch = line.match(/^(?:ketik|sabda)\(([\s\S]*)\)$/);
     if (ketikMatch) {
       const evaluated = evalExpr(ketikMatch[1], lineNum, mode === 'coba');
       if (evaluated.tripped) {

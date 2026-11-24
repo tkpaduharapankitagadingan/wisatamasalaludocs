@@ -14,7 +14,7 @@ import {
   Link2,
 } from 'lucide-react';
 import { runUnulSnippet, UNUL_SANDBOX_SAMPLES } from '@/lib/unul-engine';
-import { getClientBasePath, withBasePath } from '@/lib/deploy-config';
+import { getClientBasePath, isClientAiEnabled, withBasePath } from '@/lib/deploy-config';
 import { useDocsApp } from './ThemeProvider';
 
 interface KiamatSandboxProps {
@@ -43,6 +43,17 @@ export function KiamatSandbox({ compact = false, shareId }: KiamatSandboxProps) 
   const [shareCopied, setShareCopied] = useState(false);
   const [shareError, setShareError] = useState<string | null>(null);
   const [isLoadingShared, setIsLoadingShared] = useState(false);
+
+  // Sync when sandboxCodeOverride changes (e.g., clicking "Simulasikan di Kiamat Lab" from GameExamplesShowcase)
+  useEffect(() => {
+    if (compact || !sandboxCodeOverride) return;
+    setSelectedId(sandboxCodeOverride.id);
+    setCustomTitle(sandboxCodeOverride.title);
+    setCode(sandboxCodeOverride.code);
+    setSharedShortUrl(null);
+    setShareError(null);
+    setOutputTab('terminal');
+  }, [compact, sandboxCodeOverride]);
 
   // Load shared snippet from Cloudflare KV when shareId is present (e.g., /p/abc123xyz)
   useEffect(() => {
@@ -114,6 +125,12 @@ export function KiamatSandbox({ compact = false, shareId }: KiamatSandboxProps) 
 
   const handleCreateShortlink = async () => {
     if (!code.trim() || isSharing) return;
+    if (!isClientAiEnabled()) {
+      setShareError(
+        'Shortlink Cloudflare KV membutuhkan backend server aktif (tidak tersedia pada Mode Hosting Statis).'
+      );
+      return;
+    }
     setIsSharing(true);
     setShareError(null);
 
@@ -142,7 +159,7 @@ export function KiamatSandbox({ compact = false, shareId }: KiamatSandboxProps) 
 
       setSharedShortUrl(fullUrl);
       if (typeof navigator !== 'undefined' && navigator.clipboard) {
-        await navigator.clipboard.writeText(fullUrl).catch(() => {});
+        await navigator.clipboard.writeText(fullUrl).catch(() => { });
         setShareCopied(true);
         setTimeout(() => setShareCopied(false), 2500);
       }
@@ -176,11 +193,10 @@ export function KiamatSandbox({ compact = false, shareId }: KiamatSandboxProps) 
                 role="tab"
                 aria-selected={sample.id === selectedId}
                 onClick={() => handleSelectSample(sample.id)}
-                className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
-                  sample.id === selectedId
-                    ? 'bg-slate-900 text-white dark:bg-emerald-600 dark:text-white'
-                    : 'bg-white text-slate-700 border border-slate-200 hover:border-slate-300 hover:text-slate-950 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:text-white'
-                }`}
+                className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${sample.id === selectedId
+                  ? 'bg-slate-900 text-white dark:bg-emerald-600 dark:text-white'
+                  : 'bg-white text-slate-700 border border-slate-200 hover:border-slate-300 hover:text-slate-950 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:text-white'
+                  }`}
               >
                 {sample.title}
               </button>
@@ -248,7 +264,7 @@ export function KiamatSandbox({ compact = false, shareId }: KiamatSandboxProps) 
               type="button"
               onClick={async () => {
                 if (typeof navigator !== 'undefined' && navigator.clipboard) {
-                  await navigator.clipboard.writeText(sharedShortUrl).catch(() => {});
+                  await navigator.clipboard.writeText(sharedShortUrl).catch(() => { });
                   setShareCopied(true);
                   setTimeout(() => setShareCopied(false), 2000);
                 }
@@ -289,9 +305,8 @@ export function KiamatSandbox({ compact = false, shareId }: KiamatSandboxProps) 
             onChange={(e) => setCode(e.target.value)}
             spellCheck={false}
             aria-label="Editor kode UNUL"
-            className={`w-full flex-1 resize-none bg-transparent p-4 font-mono text-[13px] leading-relaxed text-slate-100 focus:outline-none ${
-              compact ? 'min-h-[260px]' : 'min-h-[360px]'
-            }`}
+            className={`w-full flex-1 resize-none bg-transparent p-4 font-mono text-[13px] leading-relaxed text-slate-100 focus:outline-none ${compact ? 'min-h-[260px]' : 'min-h-[360px]'
+              }`}
           />
         </div>
 
@@ -304,11 +319,10 @@ export function KiamatSandbox({ compact = false, shareId }: KiamatSandboxProps) 
                 role="tab"
                 aria-selected={outputTab === 'terminal'}
                 onClick={() => setOutputTab('terminal')}
-                className={`rounded-md px-2.5 py-1 text-xs font-medium whitespace-nowrap ${
-                  outputTab === 'terminal'
-                    ? 'bg-slate-200/80 text-slate-950 dark:bg-slate-800 dark:text-white'
-                    : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
-                }`}
+                className={`rounded-md px-2.5 py-1 text-xs font-medium whitespace-nowrap ${outputTab === 'terminal'
+                  ? 'bg-slate-200/80 text-slate-950 dark:bg-slate-800 dark:text-white'
+                  : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
+                  }`}
               >
                 Keluaran Terminal
               </button>
@@ -317,11 +331,10 @@ export function KiamatSandbox({ compact = false, shareId }: KiamatSandboxProps) 
                 role="tab"
                 aria-selected={outputTab === 'diary'}
                 onClick={() => setOutputTab('diary')}
-                className={`rounded-md px-2.5 py-1 text-xs font-medium whitespace-nowrap ${
-                  outputTab === 'diary'
-                    ? 'bg-slate-200/80 text-slate-950 dark:bg-slate-800 dark:text-white'
-                    : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
-                }`}
+                className={`rounded-md px-2.5 py-1 text-xs font-medium whitespace-nowrap ${outputTab === 'diary'
+                  ? 'bg-slate-200/80 text-slate-950 dark:bg-slate-800 dark:text-white'
+                  : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
+                  }`}
               >
                 unul.diary ({result.diagnostics.length})
               </button>
@@ -330,11 +343,10 @@ export function KiamatSandbox({ compact = false, shareId }: KiamatSandboxProps) 
                 role="tab"
                 aria-selected={outputTab === 'ram'}
                 onClick={() => setOutputTab('ram')}
-                className={`rounded-md px-2.5 py-1 text-xs font-medium whitespace-nowrap ${
-                  outputTab === 'ram'
-                    ? 'bg-slate-200/80 text-slate-950 dark:bg-slate-800 dark:text-white'
-                    : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
-                }`}
+                className={`rounded-md px-2.5 py-1 text-xs font-medium whitespace-nowrap ${outputTab === 'ram'
+                  ? 'bg-slate-200/80 text-slate-950 dark:bg-slate-800 dark:text-white'
+                  : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
+                  }`}
               >
                 RAM Enki ({Object.keys(result.variables).length})
               </button>

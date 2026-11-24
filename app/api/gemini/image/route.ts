@@ -83,12 +83,14 @@ export async function POST(req: NextRequest) {
     }
 
     const cleanCaption = caption.trim();
-    await setCachedImageResponse(cacheInput, {
-      imageUrl,
-      aspectRatio,
-      caption: cleanCaption,
-      model: 'gemini-nano-banana-2.1',
-    });
+    if (!bypassCache) {
+      await setCachedImageResponse(cacheInput, {
+        imageUrl,
+        aspectRatio,
+        caption: cleanCaption,
+        model: 'gemini-nano-banana-2.1',
+      });
+    }
 
     return NextResponse.json({
       imageUrl,

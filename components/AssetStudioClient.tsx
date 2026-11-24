@@ -69,8 +69,15 @@ export function AssetStudioClient() {
 
   const handleExportVectorBanner = () => {
     const { width, height } = activeSpec;
-    const escapedTitle = cardTitle.replace(/[<>&"]/g, '');
-    const escapedSub = cardSubtitle.replace(/[<>&"]/g, '');
+    const escapeXml = (str: string) =>
+      str
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&apos;');
+    const escapedTitle = escapeXml(cardTitle);
+    const escapedSub = escapeXml(cardSubtitle);
     const svg = `<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">
   <defs>

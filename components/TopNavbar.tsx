@@ -8,7 +8,7 @@ import { NavLink } from './NavLink';
 const NAV_ITEMS = [
   { label: 'Dokumentasi', href: '/docs/pendahuluan', matchPrefix: '/docs' },
   { label: 'Fungsi Bawaan', href: '/docs/referensi-bawaan', matchExact: '/docs/referensi-bawaan' },
-  { label: 'Kiamat Lab', href: '/playground', matchPrefix: '/playground' },
+  { label: 'Kiamat Lab', href: '/playground', matchPrefix: '/playground', extraPrefixes: ['/p/'] },
   { label: 'Studio Aset', href: '/studio', matchPrefix: '/studio' },
   { label: 'Deploy', href: '/docs/deploy-mintlify', matchExact: '/docs/deploy-mintlify' },
 ];
@@ -40,13 +40,18 @@ export function TopNavbar({ currentPath }: TopNavbarProps) {
           className="hidden md:flex items-center gap-7 text-sm font-medium text-slate-600 dark:text-slate-300"
         >
           {NAV_ITEMS.map((item) => {
+            const matchesExtra = item.extraPrefixes?.some((prefix) =>
+              currentPath.startsWith(prefix)
+            );
             const isActive = item.matchExact
               ? currentPath === item.matchExact
-              : item.matchPrefix
-                ? currentPath.startsWith(item.matchPrefix) &&
-                  currentPath !== '/docs/referensi-bawaan' &&
-                  currentPath !== '/docs/deploy-mintlify'
-                : false;
+              : matchesExtra
+                ? true
+                : item.matchPrefix
+                  ? currentPath.startsWith(item.matchPrefix) &&
+                    currentPath !== '/docs/referensi-bawaan' &&
+                    currentPath !== '/docs/deploy-mintlify'
+                  : false;
 
             return (
               <NavLink

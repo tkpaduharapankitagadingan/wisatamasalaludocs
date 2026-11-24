@@ -7,6 +7,10 @@ export const metadata: Metadata = {
     'Buka dan jalankan potongan kode bahasa pemrograman UNUL yang dibagikan via Cloudflare KV Shortlink di Kiamat Lab.',
 };
 
+export function generateStaticParams() {
+  return [{ id: 'demo' }];
+}
+
 export default async function SharedPlaygroundPage({
   params,
 }: {

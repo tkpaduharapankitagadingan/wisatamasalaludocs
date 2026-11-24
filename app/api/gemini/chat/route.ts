@@ -103,7 +103,7 @@ export async function POST(req: NextRequest) {
       )
       .filter((item): item is { uri: string; title: string } => item !== null);
 
-    if (text.trim().length > 0) {
+    if (text.trim().length > 0 && !bypassCache) {
       await setCachedChatResponse(cacheInput, {
         text,
         model: effectiveModel,

@@ -99,3 +99,13 @@ test('harapkan_token parenthesis guard catches unclosed function calls', () => {
   assert.match(res.diagnostics[0].message, /Hukum Tata Bahasa Dilanggar/);
   assert.match(res.diagnostics[0].hint, /kurung tutup/);
 });
+
+test('coba/tabu/tebus/pasrah executes tebus cleanup block and supports sabda() alias', () => {
+  const res = runUnulSnippet(
+    `datang\ncoba\n  sabda(10 / 0)\ntabu\n  sabda("tertangkap")\ntebus\n  sabda("pembersihan")\npasrah\npergi`,
+    'tebus.unul'
+  );
+  assert.equal(res.success, true);
+  assert.equal(res.shieldedByTabu, true);
+  assert.deepEqual(res.output, ['tertangkap', 'pembersihan']);
+});
