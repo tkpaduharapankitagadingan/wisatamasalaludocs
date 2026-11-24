@@ -1,16 +1,29 @@
 'use client';
 
-import React, { useMemo, useState } from 'react';
-import { Play, RotateCcw, AlertTriangle, CheckCircle2, FileText, MessageSquare } from 'lucide-react';
+import React, { useEffect, useMemo, useState } from 'react';
+import {
+  Play,
+  RotateCcw,
+  AlertTriangle,
+  CheckCircle2,
+  FileText,
+  MessageSquare,
+  Share2,
+  Check,
+  Loader2,
+  Link2,
+} from 'lucide-react';
 import { runUnulSnippet, UNUL_SANDBOX_SAMPLES } from '@/lib/unul-engine';
+import { getClientBasePath, withBasePath } from '@/lib/deploy-config';
 import { useDocsApp } from './ThemeProvider';
 
 interface KiamatSandboxProps {
   compact?: boolean;
+  shareId?: string;
 }
 
-export function KiamatSandbox({ compact = false }: KiamatSandboxProps) {
-  const { openAssistant, sandboxCodeOverride, clearSandboxCodeOverride } = useDocsApp();
+export function KiamatSandbox({ compact = false, shareId }: KiamatSandboxProps) {
+  const { openAssistant, sandboxCodeOverride, clearSandboxCodeOverride, navigate } = useDocsApp();
   const initialCustom = !compact && sandboxCodeOverride ? sandboxCodeOverride : null;
 
   const [selectedId, setSelectedId] = useState(
@@ -24,6 +37,51 @@ export function KiamatSandbox({ compact = false }: KiamatSandboxProps) {
   );
   const [outputTab, setOutputTab] = useState<'terminal' | 'diary' | 'ram'>('terminal');
 
+  // Cloudflare KV Shortlink state
+  const [isSharing, setIsSharing] = useState(false);
+  const [sharedShortUrl, setSharedShortUrl] = useState<string | null>(null);
+  const [shareCopied, setShareCopied] = useState(false);
+  const [shareError, setShareError] = useState<string | null>(null);
+  const [isLoadingShared, setIsLoadingShared] = useState(false);
+
+  // Load shared snippet from Cloudflare KV when shareId is present (e.g., /p/abc123xyz)
+  useEffect(() => {
+    const cleanShareId = (shareId ?? '').trim();
+    if (!cleanShareId || compact) return;
+
+    let cancelled = false;
+    setIsLoadingShared(true);
+    setShareError(null);
+
+    fetch(`/api/playground/share?id=${encodeURIComponent(cleanShareId)}`)
+      .then(async (res) => {
+        const data = await res.json();
+        if (!res.ok || !data?.snippet) {
+          throw new Error(
+            data?.error || `Shortlink '${cleanShareId}' tidak ditemukan di Cloudflare KV.`
+          );
+        }
+        if (cancelled) return;
+        setSelectedId(`shared_${data.snippet.id}`);
+        setCustomTitle(data.snippet.title || `Kode Bersama #${data.snippet.id}`);
+        setCode(data.snippet.code);
+        setOutputTab('terminal');
+      })
+      .catch((err: unknown) => {
+        if (cancelled) return;
+        setShareError(
+          err instanceof Error ? err.message : 'Gagal memuat kode dari shortlink.'
+        );
+      })
+      .finally(() => {
+        if (!cancelled) setIsLoadingShared(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [shareId, compact]);
+
   const result = useMemo(() => runUnulSnippet(code, `${selectedId}.unul`), [code, selectedId]);
 
   const handleSelectSample = (id: string) => {
@@ -31,12 +89,19 @@ export function KiamatSandbox({ compact = false }: KiamatSandboxProps) {
     if (!found) return;
     setSelectedId(found.id);
     setCustomTitle(null);
+    setSharedShortUrl(null);
+    setShareError(null);
     clearSandboxCodeOverride();
     setCode(found.code);
     setOutputTab('terminal');
+    if (shareId) {
+      navigate('/playground');
+    }
   };
 
   const handleReset = () => {
+    setSharedShortUrl(null);
+    setShareError(null);
     if (customTitle && sandboxCodeOverride) {
       setCode(sandboxCodeOverride.code);
       return;
@@ -46,6 +111,47 @@ export function KiamatSandbox({ compact = false }: KiamatSandboxProps) {
   };
 
   const activeSample = UNUL_SANDBOX_SAMPLES.find((s) => s.id === selectedId);
+
+  const handleCreateShortlink = async () => {
+    if (!code.trim() || isSharing) return;
+    setIsSharing(true);
+    setShareError(null);
+
+    try {
+      const titleToSave =
+        customTitle ?? activeSample?.title ?? 'Potongan Kode Kiamat Lab';
+      const res = await fetch('/api/playground/share', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          code,
+          title: titleToSave,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data?.id) {
+        setShareError(data?.error || 'Gagal membuat shortlink.');
+        return;
+      }
+
+      const shortPath = withBasePath(`/p/${data.id}`, getClientBasePath());
+      const fullUrl =
+        typeof window !== 'undefined'
+          ? `${window.location.origin}${shortPath}`
+          : shortPath;
+
+      setSharedShortUrl(fullUrl);
+      if (typeof navigator !== 'undefined' && navigator.clipboard) {
+        await navigator.clipboard.writeText(fullUrl).catch(() => {});
+        setShareCopied(true);
+        setTimeout(() => setShareCopied(false), 2500);
+      }
+    } catch {
+      setShareError('Gagal menghubungi endpoint shortlink Cloudflare KV.');
+    } finally {
+      setIsSharing(false);
+    }
+  };
 
   return (
     <div className="overflow-hidden rounded-xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-[#11151E]">
@@ -81,17 +187,86 @@ export function KiamatSandbox({ compact = false }: KiamatSandboxProps) {
             ))}
           </div>
 
-          <button
-            type="button"
-            onClick={handleReset}
-            className="inline-flex h-8 items-center gap-1.5 rounded-md border border-slate-200 bg-white px-2.5 text-xs font-medium text-slate-700 hover:bg-slate-100 whitespace-nowrap shrink-0 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
-          >
-            <RotateCcw className="h-3.5 w-3.5" />
-            <span>Reset</span>
-          </button>
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={handleCreateShortlink}
+              disabled={isSharing || !code.trim()}
+              title="Simpan ke Cloudflare KV & salin tautan pendek (/p/...)"
+              className="inline-flex h-8 items-center gap-1.5 rounded-md border border-emerald-600/40 bg-emerald-50 px-2.5 text-xs font-semibold text-emerald-800 hover:bg-emerald-100 disabled:opacity-50 whitespace-nowrap dark:border-emerald-500/40 dark:bg-emerald-950/50 dark:text-emerald-300 dark:hover:bg-emerald-900/60"
+            >
+              {isSharing ? (
+                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+              ) : shareCopied ? (
+                <Check className="h-3.5 w-3.5" />
+              ) : (
+                <Share2 className="h-3.5 w-3.5" />
+              )}
+              <span>{shareCopied ? 'Tautan Tersalin!' : 'Bagikan Shortlink'}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={handleReset}
+              className="inline-flex h-8 items-center gap-1.5 rounded-md border border-slate-200 bg-white px-2.5 text-xs font-medium text-slate-700 hover:bg-slate-100 whitespace-nowrap shrink-0 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+            >
+              <RotateCcw className="h-3.5 w-3.5" />
+              <span>Reset</span>
+            </button>
+          </div>
         </div>
 
-        {activeSample && (
+        {isLoadingShared && (
+          <div className="mt-2 flex items-center gap-2 text-xs text-emerald-700 dark:text-emerald-400">
+            <Loader2 className="h-3.5 w-3.5 animate-spin" />
+            <span>Memuat potongan kode bersama dari Cloudflare KV...</span>
+          </div>
+        )}
+
+        {sharedShortUrl && (
+          <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-emerald-200 bg-emerald-50/90 px-3 py-1.5 text-xs text-emerald-950 dark:border-emerald-800/70 dark:bg-emerald-950/40 dark:text-emerald-200">
+            <div className="flex items-center gap-1.5 truncate">
+              <Link2 className="h-3.5 w-3.5 shrink-0 text-emerald-600 dark:text-emerald-400" />
+              <span className="font-medium">Shortlink KV Aktif:</span>
+              <a
+                href={sharedShortUrl}
+                onClick={(e) => {
+                  e.preventDefault();
+                  try {
+                    const u = new URL(sharedShortUrl);
+                    navigate(u.pathname);
+                  } catch {
+                    navigate(sharedShortUrl);
+                  }
+                }}
+                className="font-mono underline hover:text-emerald-700 dark:hover:text-emerald-300 truncate"
+              >
+                {sharedShortUrl}
+              </a>
+            </div>
+            <button
+              type="button"
+              onClick={async () => {
+                if (typeof navigator !== 'undefined' && navigator.clipboard) {
+                  await navigator.clipboard.writeText(sharedShortUrl).catch(() => {});
+                  setShareCopied(true);
+                  setTimeout(() => setShareCopied(false), 2000);
+                }
+              }}
+              className="rounded bg-emerald-700 px-2 py-0.5 text-[11px] font-semibold text-white hover:bg-emerald-800 dark:bg-emerald-600"
+            >
+              {shareCopied ? 'Disalin' : 'Salin URL'}
+            </button>
+          </div>
+        )}
+
+        {shareError && (
+          <p className="mt-2 text-xs font-medium text-red-600 dark:text-red-400">
+            {shareError}
+          </p>
+        )}
+
+        {activeSample && !isLoadingShared && (
           <p className="mt-2 text-xs text-slate-600 dark:text-slate-400">
             {activeSample.category === 'broken' ? 'Kasus Uji Galat' : 'Kasus Valid'} · {activeSample.summary}
           </p>

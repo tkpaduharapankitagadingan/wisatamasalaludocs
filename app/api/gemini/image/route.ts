@@ -1,12 +1,14 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getGeminiClient } from '@/lib/gemini';
 import { isValidAspectRatio } from '@/lib/docs-search';
+import { getCachedImageResponse, setCachedImageResponse } from '@/lib/cf-kv';
 
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
     const prompt = typeof body?.prompt === 'string' ? body.prompt.trim() : '';
     const aspectRatio = typeof body?.aspectRatio === 'string' ? body.aspectRatio : '16:9';
+    const bypassCache = Boolean(body?.bypassCache);
 
     if (!prompt) {
       return NextResponse.json(
@@ -20,6 +22,23 @@ export async function POST(req: NextRequest) {
         { error: `Rasio aspek '${aspectRatio}' tidak didukung.` },
         { status: 400 }
       );
+    }
+
+    const cacheInput = { prompt, aspectRatio };
+
+    if (!bypassCache) {
+      const { hit, backend } = await getCachedImageResponse(cacheInput);
+      if (hit) {
+        return NextResponse.json({
+          imageUrl: hit.imageUrl,
+          aspectRatio: hit.aspectRatio,
+          caption: hit.caption,
+          model: hit.model,
+          cached: true,
+          cachedAt: hit.cachedAt,
+          cacheBackend: backend,
+        });
+      }
     }
 
     const ai = getGeminiClient();
@@ -63,11 +82,20 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    const cleanCaption = caption.trim();
+    await setCachedImageResponse(cacheInput, {
+      imageUrl,
+      aspectRatio,
+      caption: cleanCaption,
+      model: 'gemini-nano-banana-2.1',
+    });
+
     return NextResponse.json({
       imageUrl,
       aspectRatio,
-      caption: caption.trim(),
+      caption: cleanCaption,
       model: 'gemini-nano-banana-2.1',
+      cached: false,
     });
   } catch (err: unknown) {
     const rawMsg = err instanceof Error ? err.message : 'Gagal menghasilkan gambar dari Gemini API.';

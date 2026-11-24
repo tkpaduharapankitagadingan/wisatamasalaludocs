@@ -49,7 +49,7 @@ export function PortalShell({ initialPath }: PortalShellProps) {
       >
         {route.view === 'landing' && <LandingShowcase />}
         {route.view === 'docs' && activeDoc && <DocsShell page={activeDoc} />}
-        {route.view === 'playground' && <PlaygroundView />}
+        {route.view === 'playground' && <PlaygroundView shareId={route.shareId} />}
         {route.view === 'studio' && (
           <main>
             <AssetStudioClient />

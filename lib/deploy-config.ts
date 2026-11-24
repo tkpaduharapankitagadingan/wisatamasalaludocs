@@ -131,7 +131,7 @@ export function stripBasePath(pathname: string, basePath?: string): string {
 export type PortalRoute =
   | { view: 'landing' }
   | { view: 'docs'; slug: string }
-  | { view: 'playground' }
+  | { view: 'playground'; shareId?: string }
   | { view: 'studio' };
 
 export function parsePortalRoute(logicalPath: string): PortalRoute {
@@ -141,6 +141,10 @@ export function parsePortalRoute(logicalPath: string): PortalRoute {
   }
   if (clean === '/playground') {
     return { view: 'playground' };
+  }
+  if (clean.startsWith('/p/')) {
+    const shareId = decodeURIComponent(clean.slice('/p/'.length).split('/')[0] || '').trim();
+    return shareId ? { view: 'playground', shareId } : { view: 'playground' };
   }
   if (clean === '/studio') {
     return { view: 'studio' };

@@ -21,6 +21,7 @@ interface ChatMessage {
   text: string;
   model?: string;
   grounded?: boolean;
+  cached?: boolean;
   sources?: { uri: string; title: string }[];
 }
 
@@ -106,6 +107,7 @@ export function UnulAssistantDrawer() {
           text: data.text || '(Respons kosong)',
           model: data.model,
           grounded: data.grounded,
+          cached: Boolean(data.cached),
           sources: Array.isArray(data.sources) ? data.sources : [],
         },
       ]);
@@ -281,6 +283,7 @@ export function UnulAssistantDrawer() {
                 <span className="mt-1 text-[11px] text-slate-400 font-mono">
                   {msg.model}
                   {msg.grounded ? ' · Web Grounded' : ''}
+                  {msg.cached ? ' · ⚡ KV Cache (Hemat Kuota)' : ''}
                 </span>
               )}
             </div>

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getGeminiClient, UNUL_ASSISTANT_SYSTEM_INSTRUCTION } from '@/lib/gemini';
+import { getCachedChatResponse, setCachedChatResponse } from '@/lib/cf-kv';
 
 interface ChatTurn {
   role: 'user' | 'model';
@@ -18,6 +19,7 @@ export async function POST(req: NextRequest) {
         ? body.model
         : 'gemini-4-hydrogen';
     const useSearchGrounding = Boolean(body?.useSearchGrounding);
+    const bypassCache = Boolean(body?.bypassCache);
 
     if (!message) {
       return NextResponse.json(
@@ -29,16 +31,45 @@ export async function POST(req: NextRequest) {
     // Search grounding requires gemini-4-hydrogen
     const effectiveModel = useSearchGrounding ? 'gemini-4-hydrogen' : requestedModel;
 
+    const cleanHistory = history
+      .filter(
+        (turn) =>
+          turn &&
+          (turn.role === 'user' || turn.role === 'model') &&
+          typeof turn.text === 'string' &&
+          turn.text.trim().length > 0
+      )
+      .slice(-16);
+
+    const cacheInput = {
+      model: effectiveModel,
+      useSearchGrounding,
+      message,
+      history: cleanHistory,
+    };
+
+    if (!bypassCache) {
+      const { hit, backend } = await getCachedChatResponse(cacheInput);
+      if (hit) {
+        return NextResponse.json({
+          text: hit.text,
+          model: hit.model,
+          grounded: hit.grounded,
+          sources: hit.sources,
+          cached: true,
+          cachedAt: hit.cachedAt,
+          cacheBackend: backend,
+        });
+      }
+    }
+
     const ai = getGeminiClient();
 
     const contents = [
-      ...history
-        .filter((turn) => turn && (turn.role === 'user' || turn.role === 'model') && typeof turn.text === 'string' && turn.text.trim().length > 0)
-        .slice(-16)
-        .map((turn) => ({
-          role: turn.role,
-          parts: [{ text: turn.text }],
-        })),
+      ...cleanHistory.map((turn) => ({
+        role: turn.role,
+        parts: [{ text: turn.text }],
+      })),
       {
         role: 'user' as const,
         parts: [{ text: message }],
@@ -72,11 +103,21 @@ export async function POST(req: NextRequest) {
       )
       .filter((item): item is { uri: string; title: string } => item !== null);
 
+    if (text.trim().length > 0) {
+      await setCachedChatResponse(cacheInput, {
+        text,
+        model: effectiveModel,
+        grounded: useSearchGrounding,
+        sources,
+      });
+    }
+
     return NextResponse.json({
       text,
       model: effectiveModel,
       grounded: useSearchGrounding,
       sources,
+      cached: false,
     });
   } catch (err: unknown) {
     const rawMsg = err instanceof Error ? err.message : 'Terjadi kesalahan saat memanggil Gemini API.';

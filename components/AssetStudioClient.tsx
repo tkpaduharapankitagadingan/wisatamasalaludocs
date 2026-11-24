@@ -23,6 +23,7 @@ export function AssetStudioClient() {
   const [isGenerating, setIsGenerating] = useState(false);
   const [generatedUrl, setGeneratedUrl] = useState<string | null>(null);
   const [generatedCaption, setGeneratedCaption] = useState<string | null>(null);
+  const [generatedFromCache, setGeneratedFromCache] = useState(false);
   const [apiError, setApiError] = useState<string | null>(null);
 
   const aiEnabled = isClientAiEnabled();
@@ -58,6 +59,7 @@ export function AssetStudioClient() {
       }
       setGeneratedUrl(data.imageUrl);
       setGeneratedCaption(data.caption || null);
+      setGeneratedFromCache(Boolean(data.cached));
     } catch {
       setApiError('Gagal menghubungi endpoint /api/gemini/image. Periksa koneksi server.');
     } finally {
@@ -277,8 +279,13 @@ export function AssetStudioClient() {
           <div className="sticky top-24 flex flex-col rounded-xl border border-slate-200 bg-slate-50/70 p-6 dark:border-slate-800 dark:bg-[#10141C]">
             <div className="flex items-center justify-between border-b border-slate-200 pb-4 dark:border-slate-800">
               <div>
-                <div className="text-xs font-semibold text-slate-900 dark:text-slate-100">
-                  Kanvas Pratinjau Rasio {aspectRatio}
+                <div className="flex items-center gap-2 text-xs font-semibold text-slate-900 dark:text-slate-100">
+                  <span>Kanvas Pratinjau Rasio {aspectRatio}</span>
+                  {generatedFromCache && (
+                    <span className="rounded-md bg-emerald-100 px-2 py-0.5 font-mono text-[10px] font-semibold text-emerald-800 dark:bg-emerald-950/70 dark:text-emerald-300">
+                      ⚡ KV Cache (0 Token)
+                    </span>
+                  )}
                 </div>
                 <div className="text-xs text-slate-500 tabular-nums dark:text-slate-400">
                   Dimensi target: {activeSpec.width} × {activeSpec.height} · {activeSpec.usage}

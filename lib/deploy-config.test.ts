@@ -46,5 +46,9 @@ test('normalizes basePath and parses portal routes accurately', () => {
     slug: 'contoh-game-tui-gui',
   });
   assert.deepEqual(parsePortalRoute('/playground'), { view: 'playground' });
+  assert.deepEqual(parsePortalRoute('/p/abc123xyz'), {
+    view: 'playground',
+    shareId: 'abc123xyz',
+  });
   assert.deepEqual(parsePortalRoute('/studio'), { view: 'studio' });
 });

@@ -17,6 +17,11 @@
       "service": "wisatamasalalu"
     }
   ],
+  "kv_namespaces": [
+    {
+      "binding": "UNUL_KV"
+    }
+  ],
   "observability": {
     "enabled": true
   }

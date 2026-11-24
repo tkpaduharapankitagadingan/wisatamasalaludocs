@@ -5,7 +5,11 @@ import { ArrowRight } from 'lucide-react';
 import { KiamatSandbox } from './KiamatSandbox';
 import { NavLink } from './NavLink';
 
-export function PlaygroundView() {
+interface PlaygroundViewProps {
+  shareId?: string;
+}
+
+export function PlaygroundView({ shareId }: PlaygroundViewProps = {}) {
   return (
     <main className="mx-auto max-w-[1440px] px-6 py-12 lg:px-10">
       <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
@@ -37,7 +41,7 @@ export function PlaygroundView() {
       </div>
 
       <div className="mt-8">
-        <KiamatSandbox />
+        <KiamatSandbox shareId={shareId} />
       </div>
     </main>
   );
