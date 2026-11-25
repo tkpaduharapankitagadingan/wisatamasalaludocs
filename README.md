@@ -1,6 +1,16 @@
 # UNUL Docs — Portal Dokumentasi Resmi Bahasa UNUL, Enki Engine, LinuxDNC & DUFS
 
+Portal live produksi: **[https://wisatamasalalu.kaca.blog](https://wisatamasalalu.kaca.blog)**
+
 Portal dokumentasi interaktif, penjelajah API bawaan, **Kiamat Lab** (simulator diagnostik C *Kiamat Presisi*), eksportir paket **Mintlify MDX ZIP**, dan **Studio Aset** untuk bahasa pemrograman **UNUL** (*Unified Native Universal Language* — [`wisatamasalalu/unul`](https://github.com/wisatamasalalu/unul)) serta ekosistem **Trilogi Suci Enki_Studio** (**LinuxDNC**, **DESI UI**, dan sistem berkas **DUFS / QFS / LELA**).
+
+## SEO, OpenGraph & Optimasi AI Search (GEO)
+
+Portal ini telah dioptimasi untuk mesin pencari klasik maupun mesin pencari AI (GEO) pada domain **`https://wisatamasalalu.kaca.blog`**:
+
+- **Sitemap & Crawler**: [`/sitemap.xml`](https://wisatamasalalu.kaca.blog/sitemap.xml) dan [`/robots.txt`](https://wisatamasalalu.kaca.blog/robots.txt)
+- **AI Search Corpus (`llms.txt`)**: [`/llms.txt`](https://wisatamasalalu.kaca.blog/llms.txt) dan korpus Markdown lengkap [`/llms-full.txt`](https://wisatamasalalu.kaca.blog/llms-full.txt)
+- **Structured Data & Sosial**: JSON-LD (`WebSite`, `Organization`, `SoftwareSourceCode`, `TechArticle`, `BreadcrumbList`, `WebApplication`), pratinjau OpenGraph `og-image.jpg` (`1200×630`), ikon aplikasi, dan `manifest.webmanifest`.
 
 ## Cakupan Dokumentasi (21 Bab Lengkap)
 

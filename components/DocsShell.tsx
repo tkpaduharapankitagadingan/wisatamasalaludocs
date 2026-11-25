@@ -216,36 +216,65 @@ export function DocsShell({ page }: DocsShellProps) {
 
         {/* Center Article */}
         <main className="min-w-0 max-w-3xl">
-          {/* Breadcrumb & Quiet Metadata */}
-          <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
-            <span className="font-semibold text-emerald-700 dark:text-emerald-400">{page.group}</span>
-            <span aria-hidden="true">·</span>
-            <span className="tabular-nums">{page.readingMinutes} menit baca</span>
-            {page.sourceFiles.length > 0 && (
-              <>
-                <span aria-hidden="true">·</span>
-                <span className="font-mono truncate">{page.sourceFiles[0]}</span>
-              </>
-            )}
-          </div>
+          <article>
+            {/* Semantic Breadcrumb & Quiet Metadata */}
+            <nav
+              aria-label="Breadcrumb"
+              className="flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-slate-400"
+            >
+              <NavLink
+                href="/"
+                className="hover:text-slate-900 dark:hover:text-slate-200 transition-colors"
+              >
+                Beranda
+              </NavLink>
+              <span aria-hidden="true">/</span>
+              <NavLink
+                href="/docs/pendahuluan"
+                className="hover:text-slate-900 dark:hover:text-slate-200 transition-colors"
+              >
+                Dokumentasi
+              </NavLink>
+              <span aria-hidden="true">/</span>
+              <span className="font-semibold text-emerald-700 dark:text-emerald-400">{page.group}</span>
+              <span aria-hidden="true">·</span>
+              <span className="tabular-nums">{page.readingMinutes} menit baca</span>
+              {page.sourceFiles.length > 0 && (
+                <>
+                  <span aria-hidden="true">·</span>
+                  <span className="font-mono truncate">{page.sourceFiles[0]}</span>
+                </>
+              )}
+            </nav>
 
-          <h1 className="mt-3 font-display text-3xl font-bold tracking-tight text-slate-950 text-balance sm:text-4xl dark:text-white">
-            {page.title}
-          </h1>
+            <h1 className="mt-3 font-display text-3xl font-bold tracking-tight text-slate-950 text-balance sm:text-4xl dark:text-white">
+              {page.title}
+            </h1>
 
-          <p className="mt-4 text-base leading-relaxed text-slate-600 dark:text-slate-300">
-            {page.lead}
-          </p>
+            <p className="mt-4 text-base leading-relaxed text-slate-600 dark:text-slate-300">
+              {page.lead}
+            </p>
 
-          <hr className="my-8 border-slate-200 dark:border-slate-800" />
+            <hr className="my-8 border-slate-200 dark:border-slate-800" />
 
-          {/* Sections */}
-          <div className="space-y-10">
-            {page.sections.map((section) => (
-              <section key={section.id} id={section.id} className="scroll-mt-24">
-                <h2 className="font-display text-xl font-bold tracking-tight text-slate-950 sm:text-2xl dark:text-white">
-                  {section.heading}
-                </h2>
+            {/* Sections */}
+            <div className="space-y-10">
+              {page.sections.map((section) => (
+                <section key={section.id} id={section.id} className="scroll-mt-24">
+                  <h2 className="group font-display text-xl font-bold tracking-tight text-slate-950 sm:text-2xl dark:text-white">
+                    <a
+                      href={`#${section.id}`}
+                      className="inline-flex items-center gap-2 hover:text-emerald-700 dark:hover:text-emerald-400 transition-colors"
+                    >
+                      <span>{section.heading}</span>
+                      <span
+                        aria-hidden="true"
+                        className="font-mono text-base font-normal text-slate-400 opacity-0 transition-opacity group-hover:opacity-100"
+                      >
+                        #
+                      </span>
+                    </a>
+                  </h2>
 
                 <div className="mt-3.5 space-y-3.5 text-[15.5px] leading-7 text-slate-700 dark:text-slate-300">
                   {section.paragraphs.map((p, idx) => (
@@ -360,6 +389,7 @@ export function DocsShell({ page }: DocsShellProps) {
               </NavLink>
             )}
           </div>
+          </article>
         </main>
 
         {/* Right Sticky TOC */}

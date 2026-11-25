@@ -60,6 +60,18 @@ export function SiteFooter() {
             Ekspor Mintlify
           </NavLink>
           <a
+            href="/sitemap.xml"
+            className="hover:text-slate-950 dark:hover:text-white whitespace-nowrap"
+          >
+            Sitemap
+          </a>
+          <a
+            href="/llms.txt"
+            className="hover:text-slate-950 dark:hover:text-white whitespace-nowrap"
+          >
+            LLMs.txt
+          </a>
+          <a
             href="https://github.com/wisatamasalalu/unul"
             target="_blank"
             rel="noopener noreferrer"

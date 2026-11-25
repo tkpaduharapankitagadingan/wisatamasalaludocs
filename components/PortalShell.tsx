@@ -2,7 +2,8 @@
 
 import React, { useEffect } from 'react';
 import { motion } from 'motion/react';
-import { parsePortalRoute } from '@/lib/deploy-config';
+import { getClientBasePath, parsePortalRoute, withBasePath } from '@/lib/deploy-config';
+import { DEFAULT_DESCRIPTION, DEFAULT_SITE_URL, SITE_NAME } from '@/lib/seo';
 import { getDocBySlug, UNUL_DOC_PAGES } from '@/lib/unul-docs-data';
 import { usePortalRoutePath } from './ThemeProvider';
 import { TopNavbar } from './TopNavbar';
@@ -23,15 +24,52 @@ export function PortalShell({ initialPath }: PortalShellProps) {
     route.view === 'docs' ? getDocBySlug(route.slug) ?? UNUL_DOC_PAGES[0] : null;
 
   useEffect(() => {
+    let nextTitle = SITE_NAME;
+    let nextDescription = DEFAULT_DESCRIPTION;
+    let canonicalLogicalPath = '/';
+
     if (route.view === 'landing') {
-      document.title = 'UNUL — Dokumentasi Bahasa & Enki Engine';
+      nextTitle = SITE_NAME;
+      nextDescription = DEFAULT_DESCRIPTION;
+      canonicalLogicalPath = '/';
     } else if (route.view === 'playground') {
-      document.title = 'Kiamat Lab & Sandbox — Dokumentasi UNUL';
+      nextTitle = 'Kiamat Lab & Sandbox — Dokumentasi UNUL';
+      nextDescription =
+        'Uji kode valid dan kasus uji Kiamat Presisi pada bahasa UNUL secara interaktif di browser untuk melihat pesan KIAMAT SINTAKSIS, PANDUAN CERDAS, dan log unul.diary.';
+      canonicalLogicalPath = '/playground';
     } else if (route.view === 'studio') {
-      document.title = 'Studio Aset & Rasio Aspek — Dokumentasi UNUL';
+      nextTitle = 'Studio Aset & Rasio Aspek — Dokumentasi UNUL';
+      nextDescription =
+        'Buat ilustrasi dokumentasi UNUL dengan kontrol 8 rasio aspek (1:1 hingga 21:9) via Gemini Nano Banana 2.1 atau ekspor banner vektor SVG lokal secara instan.';
+      canonicalLogicalPath = '/studio';
     } else if (activeDoc) {
-      document.title = `${activeDoc.title} — Dokumentasi UNUL`;
+      nextTitle = `${activeDoc.title} — Dokumentasi UNUL`;
+      nextDescription = activeDoc.description;
+      canonicalLogicalPath = `/docs/${activeDoc.slug}`;
     }
+
+    document.title = nextTitle;
+
+    let metaDesc = document.querySelector('meta[name="description"]') as HTMLMetaElement | null;
+    if (!metaDesc) {
+      metaDesc = document.createElement('meta');
+      metaDesc.name = 'description';
+      document.head.appendChild(metaDesc);
+    }
+    metaDesc.content = nextDescription;
+
+    const baseSiteUrl = (process.env.NEXT_PUBLIC_SITE_URL || DEFAULT_SITE_URL).replace(/\/+$/, '');
+    const canonicalPath = withBasePath(canonicalLogicalPath, getClientBasePath());
+    const canonicalHref =
+      canonicalPath === '/' ? baseSiteUrl : `${baseSiteUrl}${canonicalPath}`;
+
+    let canonicalLink = document.querySelector('link[rel="canonical"]') as HTMLLinkElement | null;
+    if (!canonicalLink) {
+      canonicalLink = document.createElement('link');
+      canonicalLink.rel = 'canonical';
+      document.head.appendChild(canonicalLink);
+    }
+    canonicalLink.href = canonicalHref;
   }, [route.view, activeDoc]);
 
   const viewKey =
