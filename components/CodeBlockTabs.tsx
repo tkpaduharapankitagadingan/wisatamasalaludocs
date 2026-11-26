@@ -12,10 +12,12 @@ export function CodeBlockTabs({ tabs }: CodeBlockTabsProps) {
   const [activeIndex, setActiveIndex] = useState(0);
   const [copied, setCopied] = useState(false);
 
-  const current = tabs[activeIndex] ?? tabs[0];
+  const safeIndex = activeIndex < tabs.length ? activeIndex : 0;
+  const current = tabs[safeIndex];
   if (!current) return null;
 
-  const lines = current.code.split('\n');
+  const lines = current.code.replace(/\r\n/g, '\n').split('\n');
+  const gutterWidthCh = Math.max(2, String(lines.length).length) + 1.5;
 
   const handleCopy = async () => {
     try {
@@ -37,10 +39,13 @@ export function CodeBlockTabs({ tabs }: CodeBlockTabsProps) {
                 key={`${tab.label}-${idx}`}
                 type="button"
                 role="tab"
-                aria-selected={idx === activeIndex}
-                onClick={() => setActiveIndex(idx)}
+                aria-selected={idx === safeIndex}
+                onClick={() => {
+                  setActiveIndex(idx);
+                  setCopied(false);
+                }}
                 className={`rounded-md px-3 py-1 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
-                  idx === activeIndex
+                  idx === safeIndex
                     ? 'bg-slate-800 text-emerald-400'
                     : 'text-slate-400 hover:text-slate-200'
                 }`}
@@ -78,19 +83,21 @@ export function CodeBlockTabs({ tabs }: CodeBlockTabsProps) {
 
       <div className="overflow-x-auto p-4 font-mono text-[13px] leading-relaxed">
         <pre className="m-0">
-          <code>
+          <code key={`${safeIndex}-${current.label}`} className="block min-w-max">
             {lines.map((line, idx) => {
-              const isComment = line.trim().startsWith('^^') || line.trim().startsWith('#');
+              const trimmed = line.trim();
+              const isComment = trimmed.startsWith('^^') || trimmed.startsWith('#');
               return (
-                <div key={idx} className="table-row">
+                <div key={idx} className="flex leading-relaxed">
                   <span
                     aria-hidden="true"
-                    className="table-cell select-none pr-4 text-right text-slate-600 tabular-nums"
+                    style={{ minWidth: `${gutterWidthCh}ch` }}
+                    className="shrink-0 select-none pr-4 text-right text-slate-600 tabular-nums"
                   >
                     {idx + 1}
                   </span>
                   <span
-                    className={`table-cell whitespace-pre ${
+                    className={`whitespace-pre ${
                       isComment ? 'text-slate-400' : 'text-slate-100'
                     }`}
                   >

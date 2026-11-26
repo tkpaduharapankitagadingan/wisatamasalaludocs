@@ -24,7 +24,7 @@ export function TopNavbar({ currentPath }: TopNavbarProps) {
   const isLanding = currentPath === '/';
 
   return (
-    <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur-sm dark:border-slate-800 dark:bg-[#0B0D11]/95">
+    <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur-sm dark:border-slate-800 dark:bg-slate-950/95">
       <div className="mx-auto flex h-16 max-w-[1440px] items-center justify-between gap-8 px-6 lg:px-10">
         {/* Zone 1: Single clean wordmark */}
         <NavLink
@@ -104,7 +104,7 @@ export function TopNavbar({ currentPath }: TopNavbarProps) {
       {mobileMenuOpen && (
         <nav
           aria-label="Navigasi seluler"
-          className="border-t border-slate-200 bg-white px-6 py-4 md:hidden dark:border-slate-800 dark:bg-[#0B0D11]"
+          className="border-t border-slate-200 bg-white px-6 py-4 text-slate-900 md:hidden dark:border-slate-800 dark:bg-slate-950 dark:text-slate-100"
         >
           <div className="flex flex-col gap-2">
             {NAV_ITEMS.map((item) => (

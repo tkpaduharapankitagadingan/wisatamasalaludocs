@@ -438,8 +438,11 @@ export function DeployMintlifyPanel() {
                 </button>
               </div>
             </div>
-            <pre className="max-h-80 flex-1 overflow-auto p-4 font-mono text-xs leading-relaxed text-slate-200">
-              {activeFile.content}
+            <pre
+              key={activeFile.path}
+              className="max-h-80 flex-1 overflow-auto p-4 font-mono text-xs leading-relaxed text-slate-200"
+            >
+              <code className="block min-w-max">{activeFile.content}</code>
             </pre>
           </div>
         </div>

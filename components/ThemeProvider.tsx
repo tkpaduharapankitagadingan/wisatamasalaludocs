@@ -19,16 +19,36 @@ function subscribeTheme(callback: () => void) {
   const onStorage = (e: StorageEvent) => {
     if (e.key === 'unul-docs-theme') callback();
   };
+  const mql =
+    typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+      ? window.matchMedia('(prefers-color-scheme: dark)')
+      : null;
+  const onMediaChange = () => {
+    if (!window.localStorage.getItem('unul-docs-theme')) {
+      document.documentElement.classList.toggle('dark', Boolean(mql?.matches));
+      callback();
+    }
+  };
   window.addEventListener('storage', onStorage);
+  mql?.addEventListener('change', onMediaChange);
   return () => {
     themeListeners.delete(callback);
     window.removeEventListener('storage', onStorage);
+    mql?.removeEventListener('change', onMediaChange);
   };
 }
 
 function getThemeSnapshot(): ThemeMode {
   if (typeof window === 'undefined') return 'light';
-  return window.localStorage.getItem('unul-docs-theme') === 'dark' ? 'dark' : 'light';
+  const stored = window.localStorage.getItem('unul-docs-theme');
+  if (stored === 'dark' || stored === 'light') return stored;
+  if (
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(prefers-color-scheme: dark)').matches
+  ) {
+    return 'dark';
+  }
+  return 'light';
 }
 
 function getServerThemeSnapshot(): ThemeMode {

@@ -195,7 +195,7 @@ export function KiamatSandbox({ compact = false, shareId }: KiamatSandboxProps) 
                 onClick={() => handleSelectSample(sample.id)}
                 className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${sample.id === selectedId
                   ? 'bg-slate-900 text-white dark:bg-emerald-600 dark:text-white'
-                  : 'bg-white text-slate-700 border border-slate-200 hover:border-slate-300 hover:text-slate-950 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:text-white'
+                  : 'bg-white text-slate-700 border border-slate-200 hover:border-slate-300 hover:text-slate-950 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:border-slate-600 dark:hover:bg-slate-800 dark:hover:text-white'
                   }`}
               >
                 {sample.title}

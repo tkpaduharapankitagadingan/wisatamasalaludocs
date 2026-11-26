@@ -156,7 +156,7 @@ export function AssetStudioClient() {
                     className={`flex h-11 items-center justify-center rounded-lg border font-mono text-xs font-semibold transition-colors tabular-nums ${
                       selected
                         ? 'border-emerald-600 bg-emerald-700 text-white dark:bg-emerald-600'
-                        : 'border-slate-200 bg-slate-50 text-slate-700 hover:border-slate-300 hover:bg-white dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800'
+                        : 'border-slate-200 bg-slate-50 text-slate-700 hover:border-slate-300 hover:bg-white dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 dark:hover:border-slate-700 dark:hover:bg-slate-800'
                     }`}
                   >
                     {spec.label}
@@ -186,7 +186,7 @@ export function AssetStudioClient() {
                   key={idx}
                   type="button"
                   onClick={() => setPrompt(preset)}
-                  className="rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] font-medium text-slate-600 hover:border-slate-300 hover:text-slate-900 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 dark:hover:text-white"
+                  className="rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] font-medium text-slate-600 hover:border-slate-300 hover:text-slate-900 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 dark:hover:border-slate-700 dark:hover:bg-slate-800 dark:hover:text-white"
                 >
                   Preset {idx + 1}
                 </button>

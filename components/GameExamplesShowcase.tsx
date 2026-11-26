@@ -46,7 +46,7 @@ export function GameExamplesShowcase() {
               className={`inline-flex h-10 items-center gap-2 rounded-lg border px-3.5 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
                 isSelected
                   ? 'border-emerald-600 bg-emerald-700 text-white dark:bg-emerald-600'
-                  : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:text-slate-950 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 dark:hover:text-white'
+                  : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:text-slate-950 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 dark:hover:border-slate-700 dark:hover:bg-slate-800 dark:hover:text-white'
               }`}
             >
               {game.mode.includes('GUI') ? (
@@ -165,8 +165,11 @@ export function GameExamplesShowcase() {
               )}
             </button>
           </div>
-          <pre className="max-h-[420px] overflow-auto p-4 font-mono text-[13px] leading-relaxed text-slate-100">
-            <code>{activeGame.code}</code>
+          <pre
+            key={activeGame.id}
+            className="max-h-[420px] overflow-auto p-4 font-mono text-[13px] leading-relaxed text-slate-100"
+          >
+            <code className="block min-w-max">{activeGame.code}</code>
           </pre>
         </div>
       </div>
