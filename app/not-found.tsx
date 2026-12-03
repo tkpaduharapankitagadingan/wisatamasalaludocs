@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { NavLink } from '@/components/NavLink';
 
 export const metadata: Metadata = {
   title: '404 Halaman Tidak Ditemukan — Dokumentasi UNUL',
@@ -22,24 +23,24 @@ export default function NotFound() {
         Rute dokumentasi yang Anda tuju belum diciptakan atau telah dipindahkan di dalam portal UNUL.
       </p>
       <div className="mt-8 flex flex-wrap items-center gap-3">
-        <a
+        <NavLink
           href="/"
           className="inline-flex h-10 items-center justify-center rounded-lg bg-emerald-700 px-4 text-sm font-semibold text-white transition-colors hover:bg-emerald-800 dark:bg-emerald-600 dark:hover:bg-emerald-500"
         >
           Kembali ke Beranda
-        </a>
-        <a
+        </NavLink>
+        <NavLink
           href="/docs/pendahuluan"
           className="inline-flex h-10 items-center justify-center rounded-lg border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-800 transition-colors hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
         >
           Baca Dokumentasi
-        </a>
-        <a
+        </NavLink>
+        <NavLink
           href="/playground"
           className="inline-flex h-10 items-center justify-center rounded-lg border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-800 transition-colors hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
         >
           Buka Kiamat Lab
-        </a>
+        </NavLink>
       </div>
     </main>
   );

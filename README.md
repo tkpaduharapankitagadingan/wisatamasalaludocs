@@ -42,5 +42,7 @@ Portal ini telah dioptimasi untuk mesin pencari klasik maupun mesin pencari AI (
 Repositori ini telah dikonfigurasi penuh dengan `@opennextjs/cloudflare` melalui [`wrangler.jsonc`](./wrangler.jsonc), [`open-next.config.ts`](./open-next.config.ts), dan [`scripts/build.mjs`](./scripts/build.mjs):
 
 - **Worker Name & Self-Reference**: `"name": "wisatamasalalu"` dan `WORKER_SELF_REFERENCE -> "wisatamasalalu"` telah diselaraskan di `package.json`, `bun.lock`, dan `wrangler.jsonc` (mencegah Cloudflare API Error `10143`).
+- **R2 Incremental Cache & Regional Cache**: `open-next.config.ts` mengaktifkan `withRegionalCache(r2IncrementalCache, { mode: 'long-lived', shouldLazilyUpdateOnCacheHit: true })` yang terikat ke bucket R2 `ai-studio-applet-opennext-cache` melalui binding `NEXT_INC_CACHE_R2_BUCKET` di `wrangler.jsonc` (otomatis mengisi prefix `incremental-cache/<BUILD_ID>/` dengan latensi edge rendah).
+- **Workers KV (`UNUL_KV`)**: Mendukung shortlink Kiamat Lab (`/p/[id]`) serta cache respons AI chat & Studio Gambar.
 - **Cloudflare Workers Builds (Git CI)**: Mendukung pengaturan langsung `Build command: bun run build` dan `Deploy command: npx wrangler deploy`. Saat `WORKERS_CI=1` terdeteksi, `scripts/build.mjs` otomatis membangun bundel `.open-next/worker.js` dan `.open-next/assets`.
 - **Environment Secret**: Tambahkan `GEMINI_API_KEY` pada **Worker > Settings > Variables and Secrets** di Dashboard Cloudflare untuk mengaktifkan Asisten AI & Studio Gambar di produksi.

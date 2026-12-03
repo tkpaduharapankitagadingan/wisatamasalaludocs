@@ -2359,12 +2359,16 @@ pergi`,
     title: 'Deploy Cloudflare Workers, Statis & Paket Mintlify',
     group: 'Referensi & Deploy',
     description:
-      'Panduan lengkap men-deploy portal dokumentasi UNUL ke Cloudflare Workers (@opennextjs/cloudflare bebas Error 10143 WORKER_SELF_REFERENCE), GitHub Pages, Netlify, dan Vercel, serta ekspor ZIP MDX Mintlify.',
+      'Panduan lengkap men-deploy portal dokumentasi UNUL ke Cloudflare Workers (@opennextjs/cloudflare dengan R2 Incremental Cache + Regional Cache, UNUL_KV, dan bebas Error 10143), GitHub Pages, Netlify, dan Vercel, serta ekspor ZIP MDX Mintlify.',
     keywords: [
       'deploy',
       'cloudflare workers',
       'opennext',
       'wrangler',
+      'r2',
+      'regional cache',
+      'next_inc_cache_r2_bucket',
+      'unul_kv',
       'worker_self_reference',
       '10143',
       'mintlify',
@@ -2375,7 +2379,7 @@ pergi`,
     ],
     readingMinutes: 6,
     sourceFiles: ['wrangler.jsonc', 'open-next.config.ts', 'scripts/build.mjs', 'lib/deploy-config.ts'],
-    lead: 'Publikasikan portal dokumentasi ini ke Cloudflare Workers (OpenNext), Vercel, Netlify, atau GitHub Pages dengan deteksi lingkungan otomatis, atau unduh seluruh 21 bab sebagai bundel ZIP MDX Mintlify siap pakai.',
+    lead: 'Publikasikan portal dokumentasi ini ke Cloudflare Workers (OpenNext + R2 Regional Cache), Vercel, Netlify, atau GitHub Pages dengan deteksi lingkungan otomatis, atau unduh seluruh 21 bab sebagai bundel ZIP MDX Mintlify siap pakai.',
     showDeployExport: true,
     sections: [
       {
@@ -2383,24 +2387,25 @@ pergi`,
         heading: 'Auto-Konfigurasi Lintas Platform & Cloudflare Workers OpenNext',
         paragraphs: [
           'Portal dokumentasi UNUL dilengkapi detektor lingkungan otomatis di lib/deploy-config.ts dan skrip pembangun cerdas scripts/build.mjs yang mengenali Cloudflare Workers Builds (WORKERS_CI=1), Cloudflare Pages (CF_PAGES=1), Vercel (VERCEL=1), Netlify (NETLIFY=true), maupun GitHub Pages (GITHUB_ACTIONS=true).',
-          'Khusus pada Cloudflare Workers dengan adaptor @opennextjs/cloudflare, repositori telah menyertakan wrangler.jsonc dan open-next.config.ts yang menyelaraskan properti "name" dengan target service pada WORKER_SELF_REFERENCE ("wisatamasalalu"). Penyelarasan ini mencegah galat API Cloudflare kode 10143 (ketika auto-migration memakai nama template lama seperti ai-studio-applet) sekaligus menghilangkan ketergantungan pada R2 bucket eksternal.',
+          'Khusus pada Cloudflare Workers dengan adaptor @opennextjs/cloudflare, repositori telah menyertakan wrangler.jsonc dan open-next.config.ts dengan empat binding produksi yang selaras: ASSETS untuk berkas statis, UNUL_KV untuk shortlink Kiamat Lab (/p/[id]) & cache respons AI, WORKER_SELF_REFERENCE yang menyelaraskan nama Worker ("wisatamasalalu") demi mencegah galat Cloudflare API 10143, serta NEXT_INC_CACHE_R2_BUCKET (bucket ai-studio-applet-opennext-cache) untuk incremental cache OpenNext.',
+          'Di dalam open-next.config.ts, r2IncrementalCache dibungkus dengan withRegionalCache (mode "long-lived" dan shouldLazilyUpdateOnCacheHit: true) sehingga setiap cache halaman SSG/ISR disimpan persisten di R2 pada prefix incremental-cache/<BUILD_ID>/ sekaligus disajikan dengan latensi rendah dari Cloudflare Regional Cache untuk menghemat operasi baca Class B R2.',
         ],
         callout: {
           variant: 'tip',
-          title: 'Aturan Emas WORKER_SELF_REFERENCE di Cloudflare Workers',
-          body: 'Jika Anda men-deploy ke Worker dengan nama berbeda di akun Cloudflare Anda, pastikan nilai "name" dan services[0].service di dalam wrangler.jsonc diubah secara identik mengikuti nama Worker tujuan Anda.',
+          title: 'Aturan Emas WORKER_SELF_REFERENCE & R2 Bucket di Cloudflare Workers',
+          body: 'Jika Anda men-deploy ke akun atau nama Worker berbeda, pastikan nilai "name" dan services[0].service di wrangler.jsonc diubah secara identik, serta pastikan bucket R2 pada r2_buckets[0].bucket_name (misalnya ai-studio-applet-opennext-cache) sudah dibuat di dashboard Cloudflare R2 sebelum menjalankan wrangler deploy.',
         },
       },
       {
         id: 'perbandingan-hosting',
         heading: 'Opsi Deployment: Cloudflare Workers, Vercel, Netlify, GitHub Pages & Mintlify',
         paragraphs: [
-          'Pilih strategi deployment sesuai kebutuhan fitur: gunakan mode edge/server penuh (Cloudflare Workers, Vercel, atau Netlify) jika ingin mengaktifkan rute proxy server Gemini API (/api/gemini/*), atau gunakan GitHub Pages static export / paket ZIP MDX Mintlify untuk dokumentasi statis murni.',
+          'Pilih strategi deployment sesuai kebutuhan fitur: gunakan mode edge/server penuh (Cloudflare Workers, Vercel, atau Netlify) jika ingin mengaktifkan rute proxy server Gemini API (/api/gemini/*) dan R2/KV caching, atau gunakan GitHub Pages static export / paket ZIP MDX Mintlify untuk dokumentasi statis murni.',
         ],
         table: {
           headers: ['Platform', 'Deteksi Otomatis', 'Output Build', 'Status Fitur AI Server'],
           rows: [
-            ['Cloudflare Workers', 'WORKERS_CI=1 (OpenNext)', '.open-next/worker.js + assets', 'Aktif Penuh (Workers Runtime + Secrets)'],
+            ['Cloudflare Workers', 'WORKERS_CI=1 (OpenNext)', '.open-next/worker.js + assets + R2/KV', 'Aktif Penuh (Workers + R2 Regional Cache + UNUL_KV)'],
             ['Vercel', 'VERCEL=1 (auto)', 'standalone / Next.js', 'Aktif Penuh (Serverless / Edge)'],
             ['Netlify', 'NETLIFY=true (auto)', '@netlify/plugin-nextjs', 'Aktif Penuh (Netlify Functions)'],
             ['Cloudflare Pages', 'CF_PAGES=1 (auto)', 'Pages Functions / Next', 'Aktif Penuh (Pages Functions)'],
@@ -2868,6 +2873,17 @@ jobs:
     {
       "binding": "WORKER_SELF_REFERENCE",
       "service": "wisatamasalalu"
+    }
+  ],
+  "kv_namespaces": [
+    {
+      "binding": "UNUL_KV"
+    }
+  ],
+  "r2_buckets": [
+    {
+      "binding": "NEXT_INC_CACHE_R2_BUCKET",
+      "bucket_name": "ai-studio-applet-opennext-cache"
     }
   ],
   "observability": {

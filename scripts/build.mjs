@@ -45,11 +45,13 @@ if (isCloudflareWorkersCi) {
   const openNextBin = resolve(process.cwd(), 'node_modules/.bin/opennextjs-cloudflare');
   if (existsSync(openNextBin)) {
     run(openNextBin, ['build'], {
+      NODE_ENV: 'production',
       UNUL_IN_OPENNEXT_BUILD: '1',
       DEPLOY_TARGET: process.env.DEPLOY_TARGET || 'cloudflare',
     });
   } else {
     run('npx', ['--yes', '@opennextjs/cloudflare', 'build'], {
+      NODE_ENV: 'production',
       UNUL_IN_OPENNEXT_BUILD: '1',
       DEPLOY_TARGET: process.env.DEPLOY_TARGET || 'cloudflare',
     });
@@ -57,8 +59,8 @@ if (isCloudflareWorkersCi) {
 } else {
   const nextBin = resolve(process.cwd(), 'node_modules/.bin/next');
   if (existsSync(nextBin)) {
-    run(nextBin, ['build']);
+    run(nextBin, ['build'], { NODE_ENV: 'production' });
   } else {
-    run('npx', ['next', 'build']);
+    run('npx', ['next', 'build'], { NODE_ENV: 'production' });
   }
 }

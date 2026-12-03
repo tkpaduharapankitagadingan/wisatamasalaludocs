@@ -42,28 +42,28 @@ export function KiamatSandbox({ compact = false, shareId }: KiamatSandboxProps) 
   const [sharedShortUrl, setSharedShortUrl] = useState<string | null>(null);
   const [shareCopied, setShareCopied] = useState(false);
   const [shareError, setShareError] = useState<string | null>(null);
-  const [isLoadingShared, setIsLoadingShared] = useState(false);
+  const [loadedShareId, setLoadedShareId] = useState<string | null>(null);
+  const [prevOverride, setPrevOverride] = useState(initialCustom);
 
-  // Sync when sandboxCodeOverride changes (e.g., clicking "Simulasikan di Kiamat Lab" from GameExamplesShowcase)
-  useEffect(() => {
-    if (compact || !sandboxCodeOverride) return;
+  // Adjust state during render when sandboxCodeOverride changes (React 19 pattern without setState-in-effect)
+  if (!compact && sandboxCodeOverride && sandboxCodeOverride !== prevOverride) {
+    setPrevOverride(sandboxCodeOverride);
     setSelectedId(sandboxCodeOverride.id);
     setCustomTitle(sandboxCodeOverride.title);
     setCode(sandboxCodeOverride.code);
     setSharedShortUrl(null);
     setShareError(null);
     setOutputTab('terminal');
-  }, [compact, sandboxCodeOverride]);
+  }
+
+  const cleanShareId = compact ? '' : (shareId ?? '').trim();
+  const isLoadingShared = Boolean(cleanShareId) && loadedShareId !== cleanShareId;
 
   // Load shared snippet from Cloudflare KV when shareId is present (e.g., /p/abc123xyz)
   useEffect(() => {
-    const cleanShareId = (shareId ?? '').trim();
-    if (!cleanShareId || compact) return;
+    if (!cleanShareId) return;
 
     let cancelled = false;
-    setIsLoadingShared(true);
-    setShareError(null);
-
     fetch(`/api/playground/share?id=${encodeURIComponent(cleanShareId)}`)
       .then(async (res) => {
         const data = await res.json();
@@ -73,6 +73,7 @@ export function KiamatSandbox({ compact = false, shareId }: KiamatSandboxProps) 
           );
         }
         if (cancelled) return;
+        setShareError(null);
         setSelectedId(`shared_${data.snippet.id}`);
         setCustomTitle(data.snippet.title || `Kode Bersama #${data.snippet.id}`);
         setCode(data.snippet.code);
@@ -85,13 +86,13 @@ export function KiamatSandbox({ compact = false, shareId }: KiamatSandboxProps) 
         );
       })
       .finally(() => {
-        if (!cancelled) setIsLoadingShared(false);
+        if (!cancelled) setLoadedShareId(cleanShareId);
       });
 
     return () => {
       cancelled = true;
     };
-  }, [shareId, compact]);
+  }, [cleanShareId]);
 
   const result = useMemo(() => runUnulSnippet(code, `${selectedId}.unul`), [code, selectedId]);
 
